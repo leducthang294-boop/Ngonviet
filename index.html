@@ -244,7 +244,7 @@ a{color:inherit}
   <div class="top"><h2 class="rv">Order <em>online</em></h2><p class="rv">Choose your store and order right here. Your order goes straight to that store's kitchen.</p></div>
   <div class="picker" role="tablist" aria-label="Choose a store" id="picker"></div>
   <div class="frame" id="frame" data-lenis-prevent><div class="load" id="load" aria-live="polite">Loading the menu…</div><iframe id="shop" title="Online ordering" allow="payment"></iframe></div>
-<script>(function(){if(/claude|anthropic/i.test(location.hostname)||location.protocol==='file:')return;var U={brookvale:'https://w.abacus.co/Store/6467107',narrabeen:'https://w.abacus.co/Store/6470223'},k='brookvale';try{var l=localStorage.getItem('nv-store');if(U[l])k=l}catch(e){}var f=document.getElementById('shop');f.addEventListener('load',function(){window.__nvL=1;document.getElementById('frame').classList.remove('off')});f.src=U[k]})()</script>
+<script>(function(){if(/claude|anthropic/i.test(location.hostname)||location.protocol==='file:'||matchMedia('(max-width:767px),(pointer:coarse)').matches)return;var U={brookvale:'https://w.abacus.co/Store/6467107',narrabeen:'https://w.abacus.co/Store/6470223'},k='brookvale';try{var l=localStorage.getItem('nv-store');if(U[l])k=l}catch(e){}var f=document.getElementById('shop');f.addEventListener('load',function(){window.__nvL=1;document.getElementById('frame').classList.remove('off')});f.src=U[k]})()</script>
   <div class="under"><span id="addr"></span><span><a id="direct" href="#" target="_blank" rel="noopener">Open ordering in a new tab</a></span></div>
 </div></section>
 
@@ -324,15 +324,17 @@ const STORES=[
 let store=STORES[0].id;try{const l=localStorage.getItem('nv-store');if(STORES.some(x=>x.id===l))store=l}catch(e){}
 const picker=$('picker'),shop=$('shop'),fr=$('frame'),ld=$('load');
 const PREVIEW=/claude|anthropic/i.test(location.hostname)||location.protocol==='file:';
+const DIRECT=matchMedia('(max-width:767px),(pointer:coarse)').matches;
 let loaded=false,timer;
 shop.addEventListener('load',()=>{if(shop.src){loaded=true;fr.classList.remove('off')}});if(window.__nvL)loaded=true;
 picker.innerHTML=STORES.map(s=>`<button class="pick" role="tab" data-id="${s.id}" data-c="Select"><strong>${s.name}</strong><span>${s.addr.split(',')[0]}</span></button>`).join('');
 function choose(id,user){
   const s=STORES.find(x=>x.id===id);if(!s)return;store=id;
   for(const b of picker.children)b.setAttribute('aria-selected',b.dataset.id===id);
-  const fallback=msg=>{fr.classList.add('off');ld.innerHTML=`<strong>${s.name}</strong><p>${msg}</p><a href="${s.order}" target="_blank" rel="noopener" data-c="Order">Order from ${s.name} <span aria-hidden="true">→</span></a>`};
+  if(DIRECT&&user){try{localStorage.setItem('nv-store',id)}catch(e){}location.href=s.order;return}
+  const fallback=msg=>{fr.classList.add('off');ld.innerHTML=`<strong>${s.name}</strong><p>${msg}</p><a href="${s.order}"${DIRECT?'':' target="_blank" rel="noopener"'} data-c="Order">Order from ${s.name} <span aria-hidden="true">→</span></a>`};
   clearTimeout(timer);
-  if(PREVIEW)fallback('Tap below to see the full menu and order. Your order goes straight to the kitchen.');
+  if(PREVIEW||DIRECT)fallback('Tap below to see the full menu and order. Your order goes straight to the kitchen.');
   else if(shop.src!==s.order){fr.classList.remove('off');ld.textContent='Loading the menu…';loaded=false;shop.src=s.order;
     timer=setTimeout(()=>{if(!loaded)fallback('The menu is taking a while to load here. Open it directly to order.')},12000);}
   else if(!loaded){timer=setTimeout(()=>{if(!loaded)fallback('The menu is taking a while to load here. Open it directly to order.')},12000);}
