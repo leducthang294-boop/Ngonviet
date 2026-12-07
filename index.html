@@ -14,6 +14,7 @@
 <meta property="og:image" content="https://ngonviet.com.au/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Restaurant", "name": "Ngon Việt Brookvale", "alternateName": "Ngon Viet Brookvale", "url": "https://ngonviet.com.au/", "image": "https://ngonviet.com.au/og.jpg", "telephone": "+61450686289", "servesCuisine": "Vietnamese", "priceRange": "$", "address": {"@type": "PostalAddress", "streetAddress": "Shop 6/42-46 Wattle Road", "addressLocality": "Brookvale", "addressRegion": "NSW", "postalCode": "2100", "addressCountry": "AU"}, "hasMenu": "https://w.abacus.co/Store/6467107", "acceptsReservations": false, "potentialAction": {"@type": "OrderAction", "target": "https://w.abacus.co/Store/6467107"}}, {"@type": "Restaurant", "name": "Ngon Việt North Narrabeen", "alternateName": "Ngon Viet North Narrabeen", "url": "https://ngonviet.com.au/", "image": "https://ngonviet.com.au/og.jpg", "telephone": "+61400294185", "servesCuisine": "Vietnamese", "priceRange": "$", "address": {"@type": "PostalAddress", "streetAddress": "211 Ocean Street", "addressLocality": "North Narrabeen", "addressRegion": "NSW", "postalCode": "2101", "addressCountry": "AU"}, "hasMenu": "https://w.abacus.co/Store/6470223", "acceptsReservations": false, "potentialAction": {"@type": "OrderAction", "target": "https://w.abacus.co/Store/6470223"}}]}</script>
+<link rel="preconnect" href="https://w.abacus.co"><link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://storage.googleapis.com"><link rel="preconnect" href="https://abacus-asset.firebaseapp.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -243,6 +244,7 @@ a{color:inherit}
   <div class="top"><h2 class="rv">Order <em>online</em></h2><p class="rv">Choose your store and order right here. Your order goes straight to that store's kitchen.</p></div>
   <div class="picker" role="tablist" aria-label="Choose a store" id="picker"></div>
   <div class="frame" id="frame" data-lenis-prevent><div class="load" id="load" aria-live="polite">Loading the menu…</div><iframe id="shop" title="Online ordering" allow="payment"></iframe></div>
+<script>(function(){if(/claude|anthropic/i.test(location.hostname)||location.protocol==='file:')return;var U={brookvale:'https://w.abacus.co/Store/6467107',narrabeen:'https://w.abacus.co/Store/6470223'},k='brookvale';try{var l=localStorage.getItem('nv-store');if(U[l])k=l}catch(e){}var f=document.getElementById('shop');f.addEventListener('load',function(){window.__nvL=1;document.getElementById('frame').classList.remove('off')});f.src=U[k]})()</script>
   <div class="under"><span id="addr"></span><span><a id="direct" href="#" target="_blank" rel="noopener">Open ordering in a new tab</a></span></div>
 </div></section>
 
@@ -266,15 +268,16 @@ footer .say{font:500 13px/1.5 "Be Vietnam Pro",sans-serif;letter-spacing:.2em;te
   <div class="copy"><span>© Ngon Việt</span><span>Vietnamese kitchen · Northern Beaches</span></div>
 </div><div class="giant" aria-hidden="true"><b>Ngon</b><em>Việt</em></div></footer>
 
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+
 <script>
 {
 const $=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // smooth scroll
 let lenis=null;
-try{if(!RM&&window.Lenis){lenis=new Lenis({duration:1.25,smoothWheel:true});const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf);
-  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href');const el=id.length>1&&document.querySelector(id);if(el){e.preventDefault();lenis.scrollTo(el,{offset:id==='#order'?-70:0})}}));}}catch(e){lenis=null}
+const startLenis=()=>{try{if(!RM&&window.Lenis&&!lenis){lenis=new Lenis({duration:1.25,smoothWheel:true});const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf);
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href');const el=id.length>1&&document.querySelector(id);if(el){e.preventDefault();lenis.scrollTo(el,{offset:id==='#order'?-70:0})}}));}}catch(e){lenis=null}};
+if(!RM){const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js';sc.async=true;sc.onload=startLenis;document.body.appendChild(sc)}
 // marquee
 const words=['Phở bò','Bánh mì','Bún chả','Cơm tấm','Gỏi cuốn','Cà phê sữa đá','Bún bò Huế','Chả giò'];
 $('mq').innerHTML=(words.map(w=>`<span>${w}</span>`).join('')).repeat(4);
@@ -322,7 +325,7 @@ let store=STORES[0].id;try{const l=localStorage.getItem('nv-store');if(STORES.so
 const picker=$('picker'),shop=$('shop'),fr=$('frame'),ld=$('load');
 const PREVIEW=/claude|anthropic/i.test(location.hostname)||location.protocol==='file:';
 let loaded=false,timer;
-shop.addEventListener('load',()=>{if(shop.src){loaded=true;fr.classList.remove('off')}});
+shop.addEventListener('load',()=>{if(shop.src){loaded=true;fr.classList.remove('off')}});if(window.__nvL)loaded=true;
 picker.innerHTML=STORES.map(s=>`<button class="pick" role="tab" data-id="${s.id}" data-c="Select"><strong>${s.name}</strong><span>${s.addr.split(',')[0]}</span></button>`).join('');
 function choose(id,user){
   const s=STORES.find(x=>x.id===id);if(!s)return;store=id;
@@ -331,7 +334,8 @@ function choose(id,user){
   clearTimeout(timer);
   if(PREVIEW)fallback('Tap below to see the full menu and order. Your order goes straight to the kitchen.');
   else if(shop.src!==s.order){fr.classList.remove('off');ld.textContent='Loading the menu…';loaded=false;shop.src=s.order;
-    timer=setTimeout(()=>{if(!loaded)fallback('The menu is taking a while to load here. Open it directly to order.')},7000);}
+    timer=setTimeout(()=>{if(!loaded)fallback('The menu is taking a while to load here. Open it directly to order.')},12000);}
+  else if(!loaded){timer=setTimeout(()=>{if(!loaded)fallback('The menu is taking a while to load here. Open it directly to order.')},12000);}
   $('addr').textContent='Ngon Việt '+s.name+' · '+s.addr+' · '+s.phone;
   $('direct').href=s.order;
   if(user){try{localStorage.setItem('nv-store',id)}catch(e){}}
